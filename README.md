@@ -21,7 +21,7 @@ A Ruby gem that converts codebases (local directories or GitHub repositories) in
 ### Install from Source
 
 ```bash
-git clone https://github.com/yourusername/code-to-prompt.git
+git clone https://github.com/cjaydatt/code-to-prompt.git
 cd code-to-prompt
 bundle install
 gem build code-to-prompt.gemspec
@@ -235,7 +235,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 If you encounter any issues or have questions:
 
-1. Check the [Issues](https://github.com/yourusername/code-to-prompt/issues) page
+1. Check the [Issues](https://github.com/cjaydatt/code-to-prompt/issues) page
 2. Create a new issue with detailed information
 3. Include your Ruby version and gem version
 4. Provide sample input/output if possible
