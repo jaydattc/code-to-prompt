@@ -114,6 +114,38 @@ module CodeToPrompt
       exclude.any? { |pattern| File.fnmatch?(pattern, filename) }
     end
 
+    def should_exclude_file(relative_path, filename)
+      exclude.any? do |pattern|
+        # Direct filename match
+        return true if File.fnmatch?(pattern, filename, File::FNM_PATHNAME)
+        
+        # Direct relative path match
+        return true if File.fnmatch?(pattern, relative_path, File::FNM_PATHNAME)
+        
+        # Directory pattern matching (e.g., "spec/*" should match "spec/file.rb")
+        if pattern.include?('/')
+          # Handle patterns like "spec/*" - should match any file in spec directory
+          if pattern.end_with?('/*')
+            dir_pattern = pattern.chomp('/*')
+            return true if relative_path.start_with?("#{dir_pattern}/")
+          end
+          
+          # Handle patterns like "spec/" - should match any file in spec directory
+          if pattern.end_with?('/')
+            dir_pattern = pattern.chomp('/')
+            return true if relative_path.start_with?("#{dir_pattern}/")
+          end
+          
+          # Handle recursive patterns like "**/spec/**"
+          if pattern.include?('**')
+            return true if File.fnmatch?(pattern, relative_path, File::FNM_PATHNAME)
+          end
+        end
+        
+        false
+      end
+    end
+
     def build_content(dir)
       files_content = []
 
@@ -122,10 +154,7 @@ module CodeToPrompt
 
         relative_path = file.sub("#{dir}/", '')
         next if exclude_hidden && File.basename(file).start_with?('.')
-        next if exclude.any? { |pattern| 
-          File.fnmatch?(pattern, relative_path, File::FNM_PATHNAME) ||
-          File.fnmatch?(pattern, File.basename(file), File::FNM_PATHNAME)
-        }
+        next if should_exclude_file(relative_path, File.basename(file))
 
         log("Including file: #{relative_path}")
 
